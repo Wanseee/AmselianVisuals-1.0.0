@@ -1,6 +1,6 @@
-package fun.enoughvisuals;
+package fun.amselianvisuals;
 
-import fun.enoughvisuals.systems.accounts.AccountSessionManager;
+import fun.amselianvisuals.systems.accounts.AccountSessionManager;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 
