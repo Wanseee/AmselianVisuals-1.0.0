@@ -3,7 +3,7 @@
   "id": "cosmetic",
   "version": "${version}",
 
-  "name": "Enough Cosmetic",
+  "name": "Amselian Cosmetic",
   "description": "Embedded Lua cosmetic rendering runtime",
   "authors": ["wounsee"],
 
@@ -13,7 +13,7 @@
   "environment": "client",
   "entrypoints": {
     "client": [
-      "fun.wounsee.cosmetic.fabric.CosmeticModFabric"
+      "fun.wanseee.cosmetic.fabric.CosmeticModFabric"
     ]
   },
   "mixins": [
