@@ -1,12 +1,12 @@
-package fun.enoughvisuals.ui.mainmenu;
+package fun.amselianvisuals.ui.mainmenu;
 
-import fun.enoughvisuals.Info;
+import fun.amselianvisuals.Info;
 import net.minecraft.client.MinecraftClient;
 
 /** Lightweight typewriter animation for the text following the title separator. */
 public final class WindowTitleAnimator {
     private static final String BASE = Info.DISPLAY_NAME + " " + Info.VERSION + " | ";
-    private static final String[] PHRASES = {"t.me/enoughvisuals", "Made by wounsee"};
+    private static final String[] PHRASES = {"t.me/amselian", "Made by wanseee"};
     private static final long TYPE_MS = 72L;
     private static final long HOLD_MS = 1900L;
     private static final long ERASE_MS = 38L;
