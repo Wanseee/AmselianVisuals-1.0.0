@@ -29,7 +29,7 @@ jobs:
       - name: Read version
         id: meta
         run: |
-          version=$(sed -nE 's/.*VERSION *= *"([^"]+)".*/\1/p' src/main/java/fun/enoughvisuals/Info.java | head -n1)
+          version=$(sed -nE 's/.*VERSION *= *"([^"]+)".*/\1/p' src/main/java/fun/amselianvisuals/Info.java | head -n1)
           minecraft=$(sed -nE 's/^minecraft_version=(.*)$/\1/p' gradle.properties | tr -d '\r')
           [ -n "$version" ] && [ -n "$minecraft" ] || { echo "Cannot read version"; exit 1; }
           tag="v$version"
@@ -40,7 +40,7 @@ jobs:
             echo "version=$version"
             echo "minecraft=$minecraft"
             echo "tag=$tag"
-            echo "asset=EnoughVisuals-$version-$minecraft-fabric.jar"
+            echo "asset=amselianvisuals-$version-$minecraft-fabric.jar"
           } >> "$GITHUB_OUTPUT"
 
       - name: Build
@@ -48,16 +48,17 @@ jobs:
 
       - name: Collect artifact
         run: |
-          jar="build/libs/enoughvisuals-${{ steps.meta.outputs.version }}.jar"
+          jar="build/libs/amselianvisuals-${{ steps.meta.outputs.version }}.jar"
           test -f "$jar" || { echo "Missing $jar"; ls build/libs; exit 1; }
           cp "$jar" "${{ steps.meta.outputs.asset }}"
           # Release notes: the matching "## <version>" section of CHANGELOG.md.
-          tr -d '' < CHANGELOG.md | awk -v v="${{ steps.meta.outputs.version }}" '
+          tr -d '
+' < CHANGELOG.md | awk -v v="${{ steps.meta.outputs.version }}" '
             $0 ~ "^## " v "([ ]|$)" { on = 1; next }
             on && /^## / { exit }
             on { print }
           ' > notes.md
-          [ -s notes.md ] || echo "EnoughVisuals ${{ steps.meta.outputs.version }}" > notes.md
+          [ -s notes.md ] || echo "AmselianVisuals ${{ steps.meta.outputs.version }}" > notes.md
           {
             echo
             echo "**Minecraft ${{ steps.meta.outputs.minecraft }} · Fabric Loader 0.18.4+ · Fabric API**"
@@ -73,7 +74,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           tag="${{ steps.meta.outputs.tag }}"
-          title="EnoughVisuals ${{ steps.meta.outputs.version }} — Minecraft ${{ steps.meta.outputs.minecraft }} (Fabric)"
+          title="AmselianVisuals ${{ steps.meta.outputs.version }} — Minecraft ${{ steps.meta.outputs.minecraft }} (Fabric)"
           asset="${{ steps.meta.outputs.asset }}"
           if gh release view "$tag" >/dev/null 2>&1; then
             gh release upload "$tag" "$asset" --clobber
