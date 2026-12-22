@@ -3,7 +3,7 @@ plugins {
     id 'maven-publish'
 }
 
-def infoFile = file("src/main/java/fun/enoughvisuals/Info.java")
+def infoFile = file("src/main/java/fun/amselianvisuals/Info.java")
 def infoVersionMatcher = infoFile.text =~ /VERSION\s*=\s*"([^"]+)"/
 if (!infoVersionMatcher.find()) {
     throw new GradleException("Could not read Info.VERSION from ${infoFile}")
@@ -18,7 +18,7 @@ base {
 
 loom {
     mods {
-        "enoughvisuals" {
+        "amselianvisuals" {
             sourceSet sourceSets.main
         }
     }
@@ -152,8 +152,8 @@ processResources {
         expand "version": project.version,
                 "minecraft_version": project.minecraft_version,
                 "loader_version": project.loader_version,
-                "mod_name": "EnoughVisuals",
-                "mod_description": "EnoughVisuals - ${project.minecraft_version}"
+                "mod_name": "AmselianVisuals",
+                "mod_description": "AmselianVisuals - ${project.minecraft_version}"
     }
 }
 
@@ -163,8 +163,8 @@ tasks.register("auditFontAssets", Exec) {
     inputs.dir("scripts/font-assets")
     inputs.dir("src/main/resources/assets/enough/fonts/msdf")
     inputs.files(
-            "src/main/java/fun/enoughvisuals/utils/font/SolarIcons.java",
-            "src/main/java/fun/enoughvisuals/utils/font/HudIcons.java")
+            "src/main/java/fun/amselianvisuals/utils/font/SolarIcons.java",
+            "src/main/java/fun/amselianvisuals/utils/font/HudIcons.java")
     commandLine "python", file("scripts/font-assets/audit_font_assets.py")
 }
 
