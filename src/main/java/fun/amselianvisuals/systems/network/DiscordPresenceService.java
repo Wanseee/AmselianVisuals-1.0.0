@@ -158,7 +158,7 @@ public final class DiscordPresenceService {
 
             JsonObject activity = new JsonObject();
             activity.addProperty("type", 0);
-            activity.addProperty("details", "Build: 2.6");
+            activity.addProperty("details", "Build: 1.0.0");
             activity.addProperty("state", "Role: " + role);
             activity.add("timestamps", timestamps);
             activity.add("assets", assets);
