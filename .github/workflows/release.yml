@@ -44,7 +44,7 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
       - name: Build
-        run: ./gradlew remapJar --no-daemon --stacktrace
+        run: bash ./gradlew remapJar --no-daemon --stacktrace
 
       - name: Collect artifact
         run: |
