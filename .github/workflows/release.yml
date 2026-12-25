@@ -10,7 +10,6 @@ permissions:
 
 jobs:
   release:
-    # The embedded cosmetic build is launched through gradlew.bat.
     runs-on: windows-latest
     timeout-minutes: 60
     defaults:
@@ -33,15 +32,10 @@ jobs:
           minecraft=$(sed -nE 's/^minecraft_version=(.*)$/\1/p' gradle.properties | tr -d '\r')
           [ -n "$version" ] && [ -n "$minecraft" ] || { echo "Cannot read version"; exit 1; }
           tag="v$version"
-          if [ "${GITHUB_REF_TYPE}" = "tag" ] && [ "${GITHUB_REF_NAME}" != "$tag" ]; then
-            echo "Tag ${GITHUB_REF_NAME} does not match Info.VERSION ($version)"; exit 1
-          fi
-          {
-            echo "version=$version"
-            echo "minecraft=$minecraft"
-            echo "tag=$tag"
-            echo "asset=amselianvisuals-$version-$minecraft-fabric.jar"
-          } >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "minecraft=$minecraft" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "asset=amselianvisuals-$version-$minecraft-fabric.jar" >> "$GITHUB_OUTPUT"
 
       - name: Build
         run: bash ./gradlew remapJar --no-daemon --stacktrace
@@ -51,18 +45,9 @@ jobs:
           jar="build/libs/amselianvisuals-${{ steps.meta.outputs.version }}.jar"
           test -f "$jar" || { echo "Missing $jar"; ls build/libs; exit 1; }
           cp "$jar" "${{ steps.meta.outputs.asset }}"
-          # Release notes: the matching "## <version>" section of CHANGELOG.md.
-          tr -d '
-' < CHANGELOG.md | awk -v v="${{ steps.meta.outputs.version }}" '
-            $0 ~ "^## " v "([ ]|$)" { on = 1; next }
-            on && /^## / { exit }
-            on { print }
-          ' > notes.md
-          [ -s notes.md ] || echo "AmselianVisuals ${{ steps.meta.outputs.version }}" > notes.md
-          {
-            echo
-            echo "**Minecraft ${{ steps.meta.outputs.minecraft }} · Fabric Loader 0.18.4+ · Fabric API**"
-          } >> notes.md
+          echo "AmselianVisuals ${{ steps.meta.outputs.version }}" > notes.md
+          echo "" >> notes.md
+          echo "**Minecraft ${{ steps.meta.outputs.minecraft }} · Fabric Loader 0.18.4+ · Fabric API**" >> notes.md
 
       - uses: actions/upload-artifact@v4
         with:
@@ -74,11 +59,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           tag="${{ steps.meta.outputs.tag }}"
-          title="AmselianVisuals ${{ steps.meta.outputs.version }} — Minecraft ${{ steps.meta.outputs.minecraft }} (Fabric)"
-          asset="${{ steps.meta.outputs.asset }}"
-          if gh release view "$tag" >/dev/null 2>&1; then
-            gh release upload "$tag" "$asset" --clobber
-            gh release edit "$tag" --title "$title" --notes-file notes.md
-          else
-            gh release create "$tag" "$asset" --target "$GITHUB_SHA" --title "$title" --notes-file notes.md
-          fi
+          title="AmselianVisuals ${{ steps.meta.outputs.version }} — Minecraft $
