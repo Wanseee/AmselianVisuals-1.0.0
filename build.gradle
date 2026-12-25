@@ -64,4 +64,98 @@ dependencies {
     compileOnly files(mcefRuntimeJar)
     runtimeOnly "com.github.FiguraMC.luaj:luaj-core:3.0.8-figura"
     runtimeOnly "com.github.FiguraMC.luaj:luaj-jse:3.0.8-figura"
-    runtimeOnly "com.neovisionaries:n
+    runtimeOnly "com.neovisionaries:nv-websocket-client:2.14"
+    // Minecraft ships JNA at runtime; it is only needed to compile the WinRT
+    // availability probe and must not be bundled into the mod.
+    compileOnly "net.java.dev.jna:jna-platform:5.15.0"
+    testImplementation platform("org.junit:junit-bom:5.11.4")
+    testImplementation "org.junit.jupiter:junit-jupiter"
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+}
+
+sourceSets.main.java.exclude "fun/wounsee/cosmetic/**"
+sourceSets.main.resources.setSrcDirs([])
+
+processResources {
+    from("src/main/resources") {
+        exclude "META-INF/jars/**"
+    }
+    from(pulseCosmeticsRuntimeJar) {
+        into "META-INF/jars"
+        rename { "pulse-cosmetics.jar" }
+    }
+    from(mcefRuntimeJar) {
+        into "META-INF/jars"
+        rename { "mcef.jar" }
+    }
+    inputs.property "version", project.version
+    inputs.property "minecraft_version", project.minecraft_version
+    inputs.property "loader_version", project.loader_version
+    filteringCharset "UTF-8"
+
+    filesMatching("fabric.mod.json") {
+        expand "version": project.version,
+                "minecraft_version": project.minecraft_version,
+                "loader_version": project.loader_version,
+                "mod_name": "AmselianVisuals",
+                "mod_description": "AmselianVisuals - ${project.minecraft_version}"
+    }
+}
+
+tasks.register("auditFontAssets", Exec) {
+    group = "verification"
+    description = "Verifies generated Inter, Solar and Figma HUD MTSDF atlases"
+    inputs.dir("scripts/font-assets")
+    inputs.dir("src/main/resources/assets/enough/fonts/msdf")
+    inputs.files(
+            "src/main/java/fun/amselianvisuals/utils/font/SolarIcons.java",
+            "src/main/java/fun/amselianvisuals/utils/font/HudIcons.java")
+    commandLine "python", file("scripts/font-assets/audit_font_assets.py")
+}
+
+tasks.named("check") {
+    dependsOn tasks.named("auditFontAssets")
+}
+
+def targetJavaVersion = 21
+tasks.withType(JavaCompile).configureEach {
+    it.options.encoding = "UTF-8"
+    if (targetJavaVersion >= 10 || JavaVersion.current().isJava10Compatible()) {
+        it.options.release.set(targetJavaVersion)
+    }
+}
+
+java {
+    def javaVersion = JavaVersion.toVersion(targetJavaVersion)
+    if (JavaVersion.current() < javaVersion) {
+        toolchain.languageVersion = JavaLanguageVersion.of(targetJavaVersion)
+    }
+    withSourcesJar()
+}
+
+jar {
+    manifest {
+        attributes "java-cef-commit": "eaeb3d4370aa3526ee237ad1981ad59af3de4dd1"
+    }
+    from("LICENSE") {
+        rename { "${it}_${project.archives_base_name}" }
+    }
+    from("libs/fte-api-1.0.5-LICENSE.txt") {
+        into "META-INF/licenses"
+        rename { "FunTimeEventsSDK-LICENSE.txt" }
+    }
+}
+
+tasks.withType(Test).configureEach {
+    useJUnitPlatform()
+}
+
+publishing {
+    publications {
+        create('mavenJava', MavenPublication) {
+            artifactId = project.archives_base_name
+            from components.java
+        }
+    }
+    repositories {}
+}
