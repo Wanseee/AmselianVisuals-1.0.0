@@ -2,7 +2,7 @@
 
 <img src="src/main/resources/assets/enough/logo/icon.png" width="96" alt="EnoughVisuals">
 
-# EnoughVisuals
+# AmselianVisuals
 
 Визуальный клиент для Minecraft **1.21.4** на Fabric: кастомный интерфейс, HUD, шейдерные эффекты, косметика и удобные утилиты для PvP-серверов.
 
@@ -27,7 +27,7 @@
 ## Установка
 
 1. Установите [Fabric Loader](https://fabricmc.net/use/) 0.18.4+ для Minecraft 1.21.4.
-2. Положите в папку `mods` [Fabric API](https://modrinth.com/mod/fabric-api) и jar EnoughVisuals.
+2. Положите в папку `mods` [Fabric API](https://modrinth.com/mod/fabric-api) и jar AmselianVisuals.
 3. Запустите игру. ClickGUI открывается на **Right Shift**.
 
 Косметика, MCEF и Pulse-рантайм уже вложены в jar — ставить их отдельно не нужно.
