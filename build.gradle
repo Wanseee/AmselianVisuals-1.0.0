@@ -73,7 +73,7 @@ dependencies {
     testRuntimeOnly "org.junit.platform:junit-platform-launcher"
 }
 
-sourceSets.main.java.exclude "fun/wounsee/cosmetic/**"
+sourceSets.main.java.exclude "fun/wanseee/cosmetic/**"
 sourceSets.main.resources.setSrcDirs([])
 
 processResources {
